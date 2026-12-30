@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Darts 26er Strafkasse</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-2: #f6f8fb;
+      --surface-3: #e8eef5;
+      --border: #d5dde8;
+      --border-strong: #bcc8d8;
+      --text: #0f253e;
+      --muted: #5a6c82;
+      --navy: #0f2d52;
+      --navy-dark: #091d36;
+      --blue: #1d5fa7;
+      --blue-soft: rgba(29, 95, 167, 0.10);
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --orange-soft: rgba(249, 115, 22, 0.14);
+      --slate: #64748b;
+      --radius: 20px;
+      --radius-sm: 13px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(29, 95, 167, 0.12), transparent 45%),
+        radial-gradient(circle at 92% 4%, rgba(249, 115, 22, 0.12), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 14px 14px 86px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(15, 45, 82, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      bottom: -28px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(249, 115, 22, 0.28);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--orange-dark);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sound-toggle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+    }
+
+    .sound-toggle.muted { opacity: 0.6; }
+
+    .rate-pill {
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+    }
+
+    /* Hero Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(15, 37, 62, 0.05);
+    }
+
+    .stat-card.pot { border-top: 4px solid var(--blue); }
+    .stat-card.debt { border-top: 4px solid var(--orange); }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-card.pot .stat-value { color: var(--navy); }
+    .stat-card.debt .stat-value { color: var(--orange-dark); }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .lifetime-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .lifetime-strip strong {
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(15, 37, 62, 0.10);
+    }
+
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    /* Add Player */
+    .add-player { display: flex; gap: 8px; }
+
+    input[type="text"],
+    select,
+    textarea {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      font-size: 0.82rem;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+
+    button {
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      border-radius: var(--radius-sm);
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-add {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    /* Shake Animation */
+    @keyframes shameShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      15% { transform: translateX(-6px) rotate(-1deg); }
+      30% { transform: translateX(6px) rotate(1deg); }
+      45% { transform: translateX(-5px) rotate(-0.8deg); }
+      60% { transform: translateX(5px) rotate(0.8deg); }
+      75% { transform: translateX(-2px) rotate(-0.3deg); }
+    }
+
+    .player-card.shake {
+      animation: shameShake 0.48s ease;
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px var(--orange-soft);
+    }
+
+    /* Player Cards */
+    .player-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 6px 18px rgba(15, 37, 62, 0.05);
+      margin-bottom: 12px;
+    }
+
+    .player-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-identity {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--blue-soft);
+      border: 1.5px solid rgba(29, 95, 167, 0.25);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .player-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .streak-badge {
+      display: inline-block;
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .player-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .crown { font-size: 0.9rem; }
+
+    .player-debt { text-align: right; flex-shrink: 0; }
+
+    .debt-amount {
+      font-size: 1.5rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--orange-dark);
+      line-height: 1.1;
+    }
+
+    .debt-amount.zero { color: var(--blue); }
+
+    .debt-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Main Actions */
+    .btn-row-main {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-26 {
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      color: #ffffff;
+      padding: 13px 10px;
+      font-size: 0.98rem;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-quick {
+      background: var(--surface-2);
+      color: var(--navy);
+      border: 1.5px solid var(--border-strong);
+      padding: 13px 8px;
+      font-size: 0.9rem;
+    }
+
+    .custom-pay-row { display: flex; gap: 8px; align-items: center; }
+
+    .custom-pay-row input {
+      background: var(--surface-2);
+      padding: 11px 12px;
+      font-size: 0.93rem;
+    }
+
+    .btn-custom-pay {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .btn-row-foot { display: flex; gap: 8px; }
+
+    .btn-settle {
+      flex: 1;
+      background: var(--blue-soft);
+      color: var(--navy);
+      border: 1.5px solid rgba(29, 95, 167, 0.3);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-del {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Tools, Kassensturz & Log Cards */
+    .card-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .btn-tool {
+      background: var(--surface-2);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      padding: 12px 10px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-tool.primary {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .btn-tool.danger {
+      color: var(--orange-dark);
+      border-color: rgba(249, 115, 22, 0.35);
+      background: var(--orange-soft);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .receipt-preview {
+      background: var(--surface-2);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--navy);
+      white-space: pre-wrap;
+    }
+
+    .shame-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .log-time {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--navy-dark);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(9, 29, 54, 0.35);
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      z-index: 50;
+      max-width: calc(100vw - 28px);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      background: var(--orange);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .hidden-input { display: none; }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f2d52" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="26er Kasse" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">🎯</div>
+        <div>
+          <h1>Darts 26er Kasse</h1>
+          <p>Strafkasse &amp; Spardosen-Tracker</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="sound-toggle" id="soundToggleBtn" title="Sprache & Ton an/aus" aria-label="Ton umschalten">🔊</button>
+        <div class="rate-pill">0,50 €</div>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card pot">
+        <div class="stat-label">🪙 In der Spardose</div>
+        <div class="stat-value" id="totalPot">0,00 €</div>
+        <div class="stat-sub">physisch eingezahlt</div>
+      </div>
+      <div class="stat-card debt">
+        <div class="stat-label">⏳ Offene Schulden</div>
+        <div class="stat-value" id="totalDebt">0,00 €</div>
+        <div class="stat-sub" id="totalOpen26">0 offene 26er</div>
+      </div>
+    </section>
+
+    <div class="lifetime-strip">
+      <span>Gesamt seit Start: <strong id="lifetime26">0 × 26</strong></span>
+      <span>Gesamt-Wert: <strong id="lifetimeEuro">0,00 €</strong></span>
+    </div>
+
+    <nav class="tabs" aria-label="Ansichten">
+      <button class="tab-btn active" data-tab="players">Spieler</button>
+      <button class="tab-btn" data-tab="receipt">Kassensturz</button>
+      <button class="tab-btn" data-tab="log">Protokoll</button>
+      <button class="tab-btn" data-tab="tools">Mehr</button>
+    </nav>
+
+    <section class="panel active" id="panel-players">
+      <div class="add-player">
+        <input type="text" id="playerNameInput" placeholder="Neuer Spielername..." maxlength="24" />
+        <button class="btn-add" id="addPlayerBtn">+ Spieler</button>
+      </div>
+      <div id="playersList"></div>
+    </section>
+
+    <section class="panel" id="panel-receipt">
+      <div class="card-box">
+        <div class="card-title">Wall of Shame (heute / session)</div>
+        <div id="shameBoard" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="card-box">
+        <div class="card-title">Abend-Quittung (Kassensturz)</div>
+        <div class="receipt-preview" id="receiptPreview"></div>
+        <div class="toolbar-grid">
+          <button class="btn-tool primary" id="copyReceiptBtn">📋 Quittung kopieren</button>
+          <button class="btn-tool" id="resetSessionBtn">🔄 Neue Session</button>
+        </div>
+      </div>
+      <div class="card-box">
+        <div class="card-title">Stand teilen (ohne Server)</div>
+        <p style="font-size:0.8rem;color:var(--muted);">Kopiere den Code für WhatsApp oder füge einen Code von deinem Kumpel ein.</p>
+        <div class="toolbar-grid">
+          <button class="btn-tool primary" id="copyShareCodeBtn">📤 Stand kopieren</button>
+          <button class="btn-tool" id="applyShareCodeBtn">📥 Code laden</button>
+        </div>
+        <textarea id="shareCodeInput" placeholder="Hier einen geteilten Stand-Code einfügen..."></textarea>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-log">
+      <div class="card-box">
+        <div class="card-title">Letzte Buchungen</div>
+        <ul class="log-list" id="logList"></ul>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-tools">
+      <div class="card-box">
+        <div class="card-title">Sprachansage (nur TTS, sofort &amp; flüssig)</div>
+        <label class="toggle-row">
+          <span>🗣️ Ansage bei 26 („26 für ...!“)</span>
+          <input type="checkbox" id="ttsToggle" />
+        </label>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label for="voiceSelect" style="font-size:0.78rem;font-weight:700;color:var(--muted);">System-Stimme wählen (Gerät)</label>
+          <select id="voiceSelect" aria-label="Stimme wählen"></select>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Tonhöhe (Pitch)</span><span id="pitchVal">0.85</span></div>
+          <input type="range" id="pitchRange" min="0.5" max="1.5" step="0.05" value="0.85" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Tempo (Rate)</span><span id="rateVal">1.05</span></div>
+          <input type="range" id="rateRange" min="0.7" max="1.4" step="0.05" value="1.05" />
+        </div>
+        <div class="toolbar-grid">
+          <button class="btn-tool primary" id="testTtsBtn">🗣️ Test-Ansage</button>
+          <button class="btn-tool" id="testCoinBtn">🪙 Test-Münze</button>
+        </div>
+        <p style="font-size:0.76rem;color:var(--muted);line-height:1.4;">
+          Tipp: Für einen tieferen „Actionheld“-Touch stell Pitch auf 0.65–0.80. Echte Promi-Stimmen unterstützt der Browser leider nicht – auf Wunsch kann ich dir aber einen Upload für eigene MP3-Clips einbauen.
+        </p>
+      </div>
+
+      <div class="card-box">
+        <div class="card-title">Spardose &amp; Datensicherung</div>
+        <label class="toggle-row">
+          <span>🔒 Dose nur leeren bei 0 € Schulden</span>
+          <input type="checkbox" id="lockEmptyPotToggle" />
+        </label>
+        <div class="toolbar-grid">
+          <button class="btn-tool" id="undoBtn">↩ Rückgängig</button>
+          <button class="btn-tool" id="exportBtn">💾 Backup laden</button>
+          <button class="btn-tool" id="importBtn">📂 Backup öffnen</button>
+          <button class="btn-tool" id="clearLogBtn">🧹 Log leeren</button>
+          <button class="btn-tool danger" id="emptyPotBtn">🪙 Dose leeren</button>
+          <button class="btn-tool danger" id="resetAllBtn">🗑 Alles Reset</button>
+        </div>
+        <input type="file" id="importFileInput" class="hidden-input" accept=".json,application/json" />
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText">Gespeichert</span>
+    <button class="toast-undo" id="toastUndoBtn">Rückgängig</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "darts_26_kasse_v1";
+    const PENALTY_CENTS = 50;
+    let toastTimer = null;
+    let availableVoices = [];
+
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+      ttsEnabled: true,
+      voiceURI: "",
+      pitch: 0.85,
+      rate: 1.05,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      },
+      speak(text) {
+        if (!this.enabled || !this.ttsEnabled || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "de-DE";
+          u.rate = this.rate;
+          u.pitch = this.pitch;
+          if (this.voiceURI) {
+            const match = availableVoices.find(v => v.voiceURI === this.voiceURI);
+            if (match) u.voice = match;
+          } else {
+            const deVoice = availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+            if (deVoice) u.voice = deVoice;
+          }
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      },
+      playPenalty(playerName) {
+        // Nur sofortige, direkte Sprachansage ohne Buzzer/Trombone/Lachen
+        if (!this.enabled || !this.ttsEnabled) return;
+        this.speak(`26 für ${playerName}!`);
+      },
+      playCoin(delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const freqs = [1760, 2637];
+        freqs.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.045);
+          gain.gain.setValueAtTime(0.12, now + i * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 0.24);
+        });
+      },
+      playJackpot() {
+        if (!this.enabled) return;
+        this.playCoin(0);
+        this.playCoin(0.09);
+        this.playCoin(0.18);
+      },
+      playUndo() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(280, now + 0.09);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+    };
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+      availableVoices = deVoices.length ? deVoices : voices;
+      const sel = document.getElementById("voiceSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      if (!availableVoices.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Standard-Gerätestimme";
+        sel.appendChild(opt);
+        return;
+      }
+      const defOpt = document.createElement("option");
+      defOpt.value = "";
+      defOpt.textContent = "Automatisch (Deutsch)";
+      sel.appendChild(defOpt);
+      availableVoices.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+      sel.value = state.ttsVoiceURI || "";
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.players) parsed.players = [];
+          if (!parsed.logs) parsed.logs = [];
+          if (!parsed.history) parsed.history = [];
+          if (typeof parsed.potCents !== "number") parsed.potCents = 0;
+          if (typeof parsed.soundEnabled !== "boolean") parsed.soundEnabled = true;
+          if (typeof parsed.ttsEnabled !== "boolean") parsed.ttsEnabled = true;
+          if (typeof parsed.ttsVoiceURI !== "string") parsed.ttsVoiceURI = "";
+          if (typeof parsed.ttsPitch !== "number") parsed.ttsPitch = 0.85;
+          if (typeof parsed.ttsRate !== "number") parsed.ttsRate = 1.05;
+          if (typeof parsed.lockEmptyPot !== "boolean") parsed.lockEmptyPot = false;
+          parsed.players.forEach(p => {
+            if (typeof p.session26 !== "number") p.session26 = 0;
+          });
+          return parsed;
+        }
+      } catch (e) {}
+      return {
+        potCents: 0,
+        soundEnabled: true,
+        ttsEnabled: true,
+        ttsVoiceURI: "",
+        ttsPitch: 0.85,
+        ttsRate: 1.05,
+        lockEmptyPot: false,
+        players: [
+          { id: "p1", name: "Du", debtCents: 0, count26: 0, session26: 0 },
+          { id: "p2", name: "Kumpel", debtCents: 0, count26: 0, session26: 0 }
+        ],
+        logs: [],
+        history: []
+      };
+    }
+
+    let state = loadState();
+    SoundEngine.enabled = state.soundEnabled;
+    SoundEngine.ttsEnabled = state.ttsEnabled;
+    SoundEngine.voiceURI = state.ttsVoiceURI;
+    SoundEngine.pitch = state.ttsPitch;
+    SoundEngine.rate = state.ttsRate;
+
+    function updateSettingsUI() {
+      const btn = document.getElementById("soundToggleBtn");
+      btn.textContent = SoundEngine.enabled ? "🔊" : "🔇";
+      btn.classList.toggle("muted", !SoundEngine.enabled);
+      document.getElementById("ttsToggle").checked = state.ttsEnabled;
+      document.getElementById("pitchRange").value = state.ttsPitch;
+      document.getElementById("pitchVal").textContent = state.ttsPitch.toFixed(2);
+      document.getElementById("rateRange").value = state.ttsRate;
+      document.getElementById("rateVal").textContent = state.ttsRate.toFixed(2);
+      document.getElementById("lockEmptyPotToggle").checked = state.lockEmptyPot;
+      populateVoices();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function pushHistory() {
+      const snapshot = JSON.stringify({
+        potCents: state.potCents,
+        players: state.players,
+        logs: state.logs
+      });
+      state.history.push(snapshot);
+      if (state.history.length > 40) state.history.shift();
+    }
+
+    function formatEuro(cents) {
+      return (cents / 100).toFixed(2).replace(".", ",") + " €";
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return name.trim().slice(0, 2).toUpperCase() || "?";
+    }
+
+    function getStreakBadge(session26) {
+      if (session26 >= 5) return `<span class="streak-badge">🔥 Legende der 26 (${session26}×)</span>`;
+      if (session26 >= 3) return `<span class="streak-badge">⚠️ Hattrick der Schande (${session26}×)</span>`;
+      if (session26 === 2) return `<span class="streak-badge">😬 Doppel-26</span>`;
+      return "";
+    }
+
+    function showToast(text, allowUndo = true) {
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toastText");
+      const undoBtn = document.getElementById("toastUndoBtn");
+      toastText.textContent = text;
+      undoBtn.style.display = allowUndo && state.history.length ? "inline-block" : "none";
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function addLog(text) {
+      const now = new Date();
+      const time = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      state.logs.unshift({ text, time });
+      if (state.logs.length > 40) state.logs.pop();
+    }
+
+    function addPenalty(playerId, count = 1) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      SoundEngine.playPenalty(p.name);
+      pushHistory();
+      const cents = PENALTY_CENTS * count;
+      p.debtCents += cents;
+      p.count26 += count;
+      p.session26 = (p.session26 || 0) + count;
+      const msg = `${p.name}: +${formatEuro(cents)} (26!)`;
+      addLog(msg);
+      saveState();
+      render();
+      showToast(msg, true);
+      const card = document.querySelector(`[data-player-id="${playerId}"]`);
+      if (card) {
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+      }
+    }
+
+    function payAmount(playerId, cents, isFullSettle = false) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p || p.debtCents <= 0 || cents <= 0) {
+        if (p && p.debtCents <= 0) showToast(`${p.name} hat keine offenen Schulden`, false);
+        return;
+      }
+      if (isFullSettle) SoundEngine.playJackpot();
+      else SoundEngine.playCoin();
+      pushHistory();
+      const actual = Math.min(cents, p.debtCents);
+      p.debtCents -= actual;
+      state.potCents += actual;
+      const capped = cents > actual ? " (Restbetrag)" : "";
+      const msg = `${p.name} zahlt ${formatEuro(actual)} in die Dose${capped}`;
+      addLog(msg);
+      saveState();
+      render();
+      showToast(`${formatEuro(actual)} verbucht`, true);
+    }
+
+    function payCustom(playerId) {
+      const input = document.getElementById(`pay_input_${playerId}`);
+      if (!input) return;
+      const raw = input.value.trim().replace(",", ".");
+      const amount = parseFloat(raw);
+      if (isNaN(amount) || amount <= 0) {
+        input.focus();
+        showToast("Bitte gültigen Betrag eingeben", false);
+        return;
+      }
+      const cents = Math.round(amount * 100);
+      input.value = "";
+      payAmount(playerId, cents, false);
+    }
+
+    function settlePlayer(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p || p.debtCents <= 0) return;
+      payAmount(playerId, p.debtCents, true);
+    }
+
+    function removePlayer(playerId) {
+      const p = state.players.find(x => x.id === playerId);
+      if (!p) return;
+      if (!confirm(`${p.name} wirklich entfernen?`)) return;
+      pushHistory();
+      state.players = state.players.filter(x => x.id !== playerId);
+      addLog(`${p.name} entfernt`);
+      saveState();
+      render();
+      showToast(`${p.name} entfernt`, true);
+    }
+
+    function addPlayer() {
+      const input = document.getElementById("playerNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+      pushHistory();
+      state.players.push({
+        id: "p_" + Date.now(),
+        name,
+        debtCents: 0,
+        count26: 0,
+        session26: 0
+      });
+      addLog(`${name} hinzugefügt`);
+      input.value = "";
+      saveState();
+      render();
+      showToast(`${name} hinzugefügt`, true);
+    }
+
+    function undo() {
+      if (!state.history.length) {
+        showToast("Nichts zum Rückgängigmachen", false);
+        return;
+      }
+      SoundEngine.playUndo();
+      const prev = JSON.parse(state.history.pop());
+      state.potCents = prev.potCents;
+      state.players = prev.players;
+      state.logs = prev.logs;
+      saveState();
+      render();
+      showToast("Letzte Aktion rückgängig", false);
+    }
+
+    function resetSession() {
+      if (!confirm("Tages-Session (Wall of Shame & Streaks) für einen neuen Abend auf 0 setzen? Schulden und Spardose bleiben erhalten.")) return;
+      pushHistory();
+      state.players.forEach(p => { p.session26 = 0; });
+      addLog("Neue Session gestartet");
+      saveState();
+      render();
+      showToast("Neue Session gestartet", true);
+    }
+
+    function emptyPot() {
+      const totalDebt = state.players.reduce((sum, p) => sum + p.debtCents, 0);
+      if (state.lockEmptyPot && totalDebt > 0) {
+        showToast(`Gesperrt: Noch ${formatEuro(totalDebt)} offen!`, false);
+        return;
+      }
+      if (state.potCents === 0) {
+        showToast("Spardose ist schon leer", false);
+        return;
+      }
+      if (!confirm(`Spardose (${formatEuro(state.potCents)}) auf 0,00 € setzen?`)) return;
+      pushHistory();
+      const old = formatEuro(state.potCents);
+      state.potCents = 0;
+      addLog(`Spardose geleert (${old})`);
+      saveState();
+      render();
+      showToast(`Spardose geleert (${old})`, true);
+    }
+
+    function clearLog() {
+      if (!state.logs.length) return;
+      if (!confirm("Buchungsprotokoll wirklich leeren?")) return;
+      pushHistory();
+      state.logs = [];
+      saveState();
+      render();
+      showToast("Protokoll geleert", true);
+    }
+
+    function resetAll() {
+      if (!confirm("Wirklich alle Schulden, 26er-Zähler und die Spardose auf 0 setzen?")) return;
+      pushHistory();
+      state.potCents = 0;
+      state.players.forEach(p => {
+        p.debtCents = 0;
+        p.count26 = 0;
+        p.session26 = 0;
+      });
+      addLog("Alles zurückgesetzt");
+      saveState();
+      render();
+      showToast("Alles auf 0 gesetzt", true);
+    }
+
+    function buildReceiptText() {
+      const dateStr = new Date().toLocaleDateString("de-DE", {
+        weekday: "short", day: "2-digit", month: "2-digit", year: "numeric"
+      });
+      const totalDebt = state.players.reduce((sum, p) => sum + p.debtCents, 0);
+      const totalSession26 = state.players.reduce((sum, p) => sum + (p.session26 || 0), 0);
+      const lines = [
+        `🎯 DARTS 26ER KASSENSTURZ`,
+        `Stand: ${dateStr}`,
+        `────────────────────────`,
+        `🪙 In der Spardose: ${formatEuro(state.potCents)}`,
+        `⏳ Offene Schulden: ${formatEuro(totalDebt)}`,
+        `📊 Session-26er:    ${totalSession26}× (${formatEuro(totalSession26 * PENALTY_CENTS)})`,
+        `────────────────────────`
+      ];
+      state.players.forEach(p => {
+        const s = p.session26 || 0;
+        lines.push(`${p.name}: ${formatEuro(p.debtCents)} offen | heute ${s}× | gesamt ${p.count26}×`);
+      });
+      return lines.join("\n");
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg, false)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, false);
+      } catch (e) {
+        showToast("Kopieren fehlgeschlagen", false);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify({
+        potCents: state.potCents,
+        players: state.players,
+        logs: state.logs,
+        soundEnabled: state.soundEnabled,
+        ttsEnabled: state.ttsEnabled,
+        ttsVoiceURI: state.ttsVoiceURI,
+        ttsPitch: state.ttsPitch,
+        ttsRate: state.ttsRate,
+        lockEmptyPot: state.lockEmptyPot
+      }, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.download = `darts-kasse-backup-${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup heruntergeladen", false);
+    }
+
+    function applyImportedObject(parsed) {
+      if (!Array.isArray(parsed.players) || typeof parsed.potCents !== "number") {
+        throw new Error("Invalid format");
+      }
+      pushHistory();
+      state.potCents = parsed.potCents;
+      state.players = parsed.players.map(p => ({
+        id: p.id || ("p_" + Date.now() + Math.random().toString(16).slice(2)),
+        name: p.name || "Spieler",
+        debtCents: Number(p.debtCents) || 0,
+        count26: Number(p.count26) || 0,
+        session26: Number(p.session26) || 0
+      }));
+      state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+      if (typeof parsed.soundEnabled === "boolean") {
+        state.soundEnabled = parsed.soundEnabled;
+        SoundEngine.enabled = parsed.soundEnabled;
+      }
+      if (typeof parsed.ttsEnabled === "boolean") {
+        state.ttsEnabled = parsed.ttsEnabled;
+        SoundEngine.ttsEnabled = parsed.ttsEnabled;
+      }
+      if (typeof parsed.ttsVoiceURI === "string") {
+        state.ttsVoiceURI = parsed.ttsVoiceURI;
+        SoundEngine.voiceURI = parsed.ttsVoiceURI;
+      }
+      if (typeof parsed.ttsPitch === "number") {
+        state.ttsPitch = parsed.ttsPitch;
+        SoundEngine.pitch = parsed.ttsPitch;
+      }
+      if (typeof parsed.ttsRate === "number") {
+        state.ttsRate = parsed.ttsRate;
+        SoundEngine.rate = parsed.ttsRate;
+      }
+      if (typeof parsed.lockEmptyPot === "boolean") {
+        state.lockEmptyPot = parsed.lockEmptyPot;
+      }
+      updateSettingsUI();
+      addLog("Stand übernommen");
+      saveState();
+      render();
+    }
+
+    function importBackup(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          applyImportedObject(JSON.parse(e.target.result));
+          showToast("Backup geladen!", true);
+        } catch (err) {
+          showToast("Ungültige Backup-Datei", false);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function encodeShareCode() {
+      const payload = {
+        potCents: state.potCents,
+        players: state.players,
+        logs: state.logs.slice(0, 15)
+      };
+      return "DARTS26:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function decodeShareCode(code) {
+      const trimmed = code.trim();
+      if (!trimmed.startsWith("DARTS26:")) throw new Error("Prefix missing");
+      const jsonStr = decodeURIComponent(escape(atob(trimmed.slice(8))));
+      return JSON.parse(jsonStr);
+    }
+
+    function render() {
+      const totalDebt = state.players.reduce((sum, p) => sum + p.debtCents, 0);
+      const total26 = state.players.reduce((sum, p) => sum + p.count26, 0);
+      const max26 = state.players.reduce((max, p) => Math.max(max, p.count26), 0);
+
+      document.getElementById("totalPot").textContent = formatEuro(state.potCents);
+      document.getElementById("totalDebt").textContent = formatEuro(totalDebt);
+      document.getElementById("totalOpen26").textContent = `${Math.round(totalDebt / PENALTY_CENTS)} offene 26er`;
+      document.getElementById("lifetime26").textContent = `${total26} × 26`;
+      document.getElementById("lifetimeEuro").textContent = formatEuro(total26 * PENALTY_CENTS);
+
+      const list = document.getElementById("playersList");
+      list.innerHTML = "";
+
+      state.players.forEach(p => {
+        const isLeader = max26 > 0 && p.count26 === max26;
+        const streak = getStreakBadge(p.session26 || 0);
+        const card = document.createElement("div");
+        card.className = "player-card";
+        card.setAttribute("data-player-id", p.id);
+        card.innerHTML = `
+          <div class="player-head">
+            <div class="player-identity">
+              <div class="avatar">${getInitials(p.name)}</div>
+              <div>
+                <div class="player-name">${p.name}${isLeader ? '<span class="crown" title="Meiste 26er">👑</span>' : ''}${streak}</div>
+                <div class="player-meta">${p.count26}× gesamt • ${p.session26 || 0}× heute • ${formatEuro(p.count26 * PENALTY_CENTS)}</div>
+              </div>
+            </div>
+            <div class="player-debt">
+              <div class="debt-amount ${p.debtCents === 0 ? "zero" : ""}">${formatEuro(p.debtCents)}</div>
+              <div class="debt-label">offen</div>
+            </div>
+          </div>
+
+          <div class="btn-row-main">
+            <button class="btn-26" onclick="addPenalty('${p.id}', 1)">🎯 +0,50 € (26!)</button>
+            <button class="btn-quick" onclick="payAmount('${p.id}', 50)">-0,50 €</button>
+            <button class="btn-quick" onclick="payAmount('${p.id}', 100)">-1,00 €</button>
+          </div>
+
+          <div class="custom-pay-row">
+            <input type="text" inputmode="decimal" id="pay_input_${p.id}" placeholder="Betrag in € (z. B. 5 oder 2,50)" onkeydown="if(event.key==='Enter') payCustom('${p.id}')" />
+            <button class="btn-custom-pay" onclick="payCustom('${p.id}')">Abziehen</button>
+          </div>
+
+          <div class="btn-row-foot">
+            <button class="btn-settle" onclick="settlePlayer('${p.id}')">✓ Alles bezahlt (in Dose)</button>
+            <button class="btn-del" onclick="removePlayer('${p.id}')">Entfernen</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      const shameBoard = document.getElementById("shameBoard");
+      const sorted = [...state.players].sort((a, b) => (b.session26 || 0) - (a.session26 || 0) || b.count26 - a.count26);
+      shameBoard.innerHTML = sorted.length
+        ? sorted.map((p, idx) => `
+            <div class="shame-row">
+              <span><strong>${idx + 1}.</strong> ${p.name} ${getStreakBadge(p.session26 || 0)}</span>
+              <span style="font-variant-numeric:tabular-nums;color:var(--muted);">heute <strong>${p.session26 || 0}×</strong> • gesamt ${p.count26}×</span>
+            </div>
+          `).join("")
+        : `<div class="shame-row"><span style="color:var(--muted);">Noch keine Spieler angelegt</span></div>`;
+
+      document.getElementById("receiptPreview").textContent = buildReceiptText();
+
+      const logList = document.getElementById("logList");
+      logList.innerHTML = state.logs.length
+        ? state.logs.map(l => `<li class="log-item"><span>${l.text}</span><span class="log-time">${l.time}</span></li>`).join("")
+        : `<li class="log-item"><span class="log-time">Noch keine Buchungen</span></li>`;
+    }
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      SoundEngine.enabled = state.soundEnabled;
+      updateSettingsUI();
+      saveState();
+      if (SoundEngine.enabled) SoundEngine.playCoin();
+      showToast(SoundEngine.enabled ? "Ton eingeschaltet" : "Ton stummgeschaltet", false);
+    });
+
+    document.getElementById("ttsToggle").addEventListener("change", e => {
+      state.ttsEnabled = e.target.checked;
+      SoundEngine.ttsEnabled = state.ttsEnabled;
+      saveState();
+      if (state.ttsEnabled) SoundEngine.speak("Sprachansage aktiv");
+    });
+
+    document.getElementById("voiceSelect").addEventListener("change", e => {
+      state.ttsVoiceURI = e.target.value;
+      SoundEngine.voiceURI = state.ttsVoiceURI;
+      saveState();
+      SoundEngine.speak("26 für den Nächsten!");
+    });
+
+    document.getElementById("pitchRange").addEventListener("input", e => {
+      state.ttsPitch = parseFloat(e.target.value);
+      SoundEngine.pitch = state.ttsPitch;
+      document.getElementById("pitchVal").textContent = state.ttsPitch.toFixed(2);
+      saveState();
+    });
+
+    document.getElementById("rateRange").addEventListener("input", e => {
+      state.ttsRate = parseFloat(e.target.value);
+      SoundEngine.rate = state.ttsRate;
+      document.getElementById("rateVal").textContent = state.ttsRate.toFixed(2);
+      saveState();
+    });
+
+    document.getElementById("testTtsBtn").addEventListener("click", () => {
+      const sampleName = state.players[0] ? state.players[0].name : "dich";
+      SoundEngine.speak(`26 für ${sampleName}!`);
+    });
+    document.getElementById("testCoinBtn").addEventListener("click", () => SoundEngine.playCoin());
+
+    document.getElementById("lockEmptyPotToggle").addEventListener("change", e => {
+      state.lockEmptyPot = e.target.checked;
+      saveState();
+      showToast(state.lockEmptyPot ? "Deckel-Sperre aktiv" : "Deckel-Sperre aus", false);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${target}`));
+      });
+    });
+
+    document.getElementById("addPlayerBtn").addEventListener("click", addPlayer);
+    document.getElementById("playerNameInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") addPlayer();
+    });
+    document.getElementById("undoBtn").addEventListener("click", undo);
+    document.getElementById("toastUndoBtn").addEventListener("click", undo);
+    document.getElementById("emptyPotBtn").addEventListener("click", emptyPot);
+    document.getElementById("clearLogBtn").addEventListener("click", clearLog);
+    document.getElementById("resetAllBtn").addEventListener("click", resetAll);
+    document.getElementById("resetSessionBtn").addEventListener("click", resetSession);
+    document.getElementById("copyReceiptBtn").addEventListener("click", () => copyText(buildReceiptText(), "Quittung kopiert!"));
+    document.getElementById("copyShareCodeBtn").addEventListener("click", () => copyText(encodeShareCode(), "Stand-Code kopiert!"));
+    document.getElementById("applyShareCodeBtn").addEventListener("click", () => {
+      const val = document.getElementById("shareCodeInput").value;
+      try {
+        applyImportedObject(decodeShareCode(val));
+        document.getElementById("shareCodeInput").value = "";
+        showToast("Stand-Code erfolgreich geladen!", true);
+      } catch (err) {
+        showToast("Ungültiger Stand-Code", false);
+      }
+    });
+    document.getElementById("exportBtn").addEventListener("click", exportBackup);
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFileInput").click();
+    });
+    document.getElementById("importFileInput").addEventListener("change", e => {
+      if (e.target.files && e.target.files[0]) {
+        importBackup(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    updateSettingsUI();
+    render();
+  </script>
+</body>
+</html>
